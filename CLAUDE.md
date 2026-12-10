@@ -13,6 +13,7 @@ Minimal Express.js (v4, CommonJS) proof-of-concept running on an Ubuntu VM. The 
 - `PORT=3001 npm start` — run on a different port (port is read from `PORT`, fallback 3000)
 - `npm test` — run all tests (`node --test`, picks up `test/*.test.js`)
 - `node --test --test-name-pattern="GET /info"` — run a single test/suite by name
+- `./scripts/pruefe-routen.sh` — check all routes against the rule below via the `routen-pruefer` subagent, headless (`claude -p --model haiku --output-format json`, needs `claude` and `jq`). Exit code 0 = all routes comply, 1 = violation, 2 = technical error (not logged in, usage limit, unclear answer)
 
 Tests in `test/*.test.js` start the app on port 0 (random free port) and hit it with the global `fetch`, so they don't clash with a server running on 3000. Error paths are tested by stubbing `os` methods with `t.mock.method`. Tests hitting `/api/*` must use `createApp({ rateLimit: { limit: ... } })` rather than the shared default instance, so each gets its own limiter counter and doesn't trip the default limit of 10.
 
@@ -34,3 +35,4 @@ All `/api/*` routes are rate-limited per IP via `express-rate-limit` (default 10
 
 - The user often keeps a server running on port 3000 via `npm start`. It does not hot-reload, so code changes require a restart. When verifying changes, start a separate instance on another port (e.g. `PORT=3001`) instead of killing the user's process.
 - Console output and user-facing communication are in German.
+- Project subagent `routen-pruefer` (`.claude/agents/routen-pruefer.md`, read-only: Read/Grep/Glob, model haiku) checks every route in `index.js` against the rule above and reports a table with line numbers. Use it after adding or changing routes (`@routen-pruefer`).
