@@ -10,6 +10,14 @@
       "env": {
         "MEMORY_FILE_PATH": "${HOME}/.claude-poc-memory.jsonl"
       }
+    },
+    "claude-poc-app": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp/app-status.js"],
+      "env": {
+        "APP_URL": "http://localhost:3000"
+      }
     }
   }
 }
