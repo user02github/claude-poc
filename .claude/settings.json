@@ -27,7 +27,11 @@
       "Bash(git branch -vv)",
       "Bash(gh pr list *)",
       "Bash(gh pr view *)",
-      "Bash(gh pr status *)"
+      "Bash(gh pr status *)",
+      "mcp__claude-poc-app__app_status",
+      "mcp__memory__read_graph",
+      "mcp__memory__search_nodes",
+      "mcp__memory__open_nodes"
     ],
     "ask": [
       "Bash(git push *)",
