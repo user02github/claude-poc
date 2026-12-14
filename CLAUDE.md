@@ -27,6 +27,15 @@ Tests in `test/*.test.js` start the app on port 0 (random free port) and hit it 
 
 All `/api/*` routes are rate-limited per IP via `express-rate-limit` (default 10 requests / 60 s, configurable with `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MS`); exceeding it returns 429 with `Retry-After`. `/`, `/info`, `/health` and `/time` are not limited.
 
+## MCP servers
+
+`.mcp.json` (project scope, committed) defines two stdio servers:
+
+- `memory` — `@modelcontextprotocol/server-memory@2.2.3` via `npx`, knowledge graph stored in `${HOME}/.claude-poc-memory.jsonl` (JSON Lines).
+- `claude-poc-app` — own server in `mcp/app-status.js` (`@modelcontextprotocol/sdk`, `zod`). Tool `app_status` fetches `GET /health` of the running app (`APP_URL`, default `http://localhost:3000`, 3 s timeout) and returns `{ erreichbar, url, httpStatus, antwort }` or `{ erreichbar: false, fehler }` with `isError: true`. It exports `createServer` and `holeStatus`; tests in `test/mcp-app-status.test.js` connect client and server via `InMemoryTransport`. stdout belongs to the MCP protocol — log only with `console.error`.
+
+Claude Code starts these servers at session start; changes to `.mcp.json` or `mcp/app-status.js` need a restart or a reconnect via `/mcp`. `.claude/settings.json` allows `mcp__claude-poc-app__app_status` and the read-only memory tools (`read_graph`, `search_nodes`, `open_nodes`); write tools of `memory` still prompt. Headless (`claude -p`) denies any tool without an allow rule — check `permission_denials` in `--output-format json`, not just `is_error`.
+
 ## Rules
 
 - Every new API route must wrap its handler logic in `try/catch` and set HTTP status codes explicitly: `res.status(200)` (or `201` etc.) on success, an appropriate `4xx` for client errors, and `500` with a JSON error body in the `catch` block.
