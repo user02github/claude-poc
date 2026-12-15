@@ -1,0 +1,41 @@
+# Lektion 12, Schritt 1: CI ohne Claude Code.
+# Läuft bei jedem Push auf main und bei jedem Pull Request gegen main:
+# Code auschecken, Node installieren, Abhängigkeiten aus package-lock.json
+# installieren (npm ci) und alle Tests ausführen (npm test).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Der Workflow liest nur den Code, er schreibt nichts ins Repository.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: npm test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 24 = Version auf der VM, 22 = ältere LTS-Version zum Vergleich
+        node: [22, 24]
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: Node ${{ matrix.node }} installieren
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Tests ausführen
+        run: npm test
